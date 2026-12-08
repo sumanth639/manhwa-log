@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manhwa Log — Your reading progress, always remembered.</title>
+  <meta name="description" content="Manhwa Log is a Chrome extension that automatically tracks chapters, scroll position, reading status, and reading history across popular manga and manhwa sites, with optional Google Drive backup.">
+  <meta name="theme-color" content="#12100d">
+  <meta property="og:title" content="Manhwa Log — Chrome Extension">
+  <meta property="og:description" content="Your reading progress, always remembered. Track chapters, scroll position, and reading history across supported manga and manhwa sites.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="./assets/icon128.png">
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html" aria-label="Manhwa Log Home">
+        <img class="brand-icon" src="./assets/icon128.png" alt="Manhwa Log icon" width="34" height="34">
+        <span>
+          <span class="brand-title">Manhwa Log</span><br>
+          <span class="brand-sub">Chrome Extension</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navLinks">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <a href="#features">Features</a>
+        <a href="#sites">Supported Sites</a>
+        <a href="#cloud-backup">Cloud Backup</a>
+        <a href="./privacy-policy.html">Privacy Policy</a>
+        <a class="nav-cta" href="https://chromewebstore.google.com/detail/manhwa-log/jpimbbgbhimfckhpohfbgedbnhficcaj" rel="noopener noreferrer" target="_blank">Install</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-backdrop" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1>
+            Manhwa Log
+            <span class="hero-subline">Your reading progress, always remembered.</span>
+          </h1>
+          <p class="hero-desc">
+            Read freely across sites without losing your place. Manhwa Log automatically detects your current chapter, remembers your exact vertical scroll position, merges mirror links, and optionally backs up your data to your private Google Drive App Data folder.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/manhwa-log/jpimbbgbhimfckhpohfbgedbnhficcaj" rel="noopener noreferrer" target="_blank">
+              <span class="chrome-badge" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 48 48" fill="none">
+                  <circle cx="24" cy="24" r="22" fill="#fff"/>
+                  <path d="M24 2C15.1 2 7.5 7.3 4.1 14.9l10.2 17.6A11 11 0 0 1 24 13h20.1C40.5 6.4 32.9 2 24 2Z" fill="#EA4335"/>
+                  <path d="M4.1 14.9A22 22 0 0 0 21.8 45.9l10.2-17.6A11 11 0 0 1 14.3 32.5L4.1 14.9Z" fill="#34A853"/>
+                  <path d="M24 13a11 11 0 0 1 8 15.3L21.8 45.9c.7.1 1.5.1 2.2.1 12.2 0 22-9.8 22-22 0-4-.9-7.7-2.9-11H24Z" fill="#FBBC05"/>
+                  <circle cx="24" cy="24" r="9.5" fill="#fff"/>
+                  <circle cx="24" cy="24" r="7.5" fill="#4285F4"/>
+                </svg>
+              </span>
+              Get Chrome Extension
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+            <a class="btn btn-secondary" href="./privacy-policy.html">Read Privacy Policy</a>
+          </div>
+          <dl class="hero-facts" aria-label="Extension capabilities">
+            <div class="hero-fact">
+              <dt>17</dt>
+              <dd>Supported sites</dd>
+            </div>
+            <div class="hero-fact">
+              <dt>5</dt>
+              <dd>Mirrors per series</dd>
+            </div>
+            <div class="hero-fact">
+              <dt><code class="inline-code">Ctrl+M</code></dt>
+              <dd>Quick popup shortcut</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero-stage" aria-label="Illustrative view of vertical scroll tracking and chapter logging">
+          <div class="stage-glow" aria-hidden="true"></div>
+
+          <div class="reader-frame" aria-hidden="true">
+            <div class="reader-topbar">
+              <span class="reader-dots"><i></i><i></i><i></i></span>
+              <span class="reader-url">reader / chapter-112</span>
+            </div>
+            <div class="reader-body">
+              <div class="reader-panels">
+                <div class="reader-panel reader-panel-tall">
+                  <span class="panel-speedlines"></span>
+                  <span class="panel-bubble"></span>
+                </div>
+                <div class="reader-panel reader-panel-mid">
+                  <span class="panel-halftone"></span>
+                  <div class="scroll-marker">
+                    <span class="scroll-marker-line"></span>
+                    <span class="scroll-marker-tag">Scroll Memory &middot; 68%</span>
+                  </div>
+                </div>
+                <div class="reader-panel reader-panel-short">
+                  <span class="panel-action-bar"></span>
+                </div>
+              </div>
+              <div class="reader-scrollbar">
+                <span class="reader-scroll-thumb"></span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="preview-card preview-card-float">
+            <div class="preview-header">
+              <span class="preview-brand">
+                <img src="./assets/icon128.png" alt="" width="18" height="18">
+                <span class="preview-title">Manhwa Log</span>
+              </span>
+              <span class="preview-pill">Auto-Tracked</span>
+            </div>
+            <div class="preview-list">
+              <div class="preview-entry">
+                <div class="preview-cover" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                    <path d="M6 4h10a2 2 0 0 1 2 2v14l-6-3.5L6 20V6a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                  </svg>
+                  <span class="preview-cover-bar"><i></i></span>
+                </div>
+                <div class="preview-entry-body">
+                  <div class="preview-item-top">
+                    <span class="preview-name">Current Series</span>
+                    <span class="preview-site">just now</span>
+                  </div>
+                  <div class="preview-badges">
+                    <span class="tag tag-accent">Ch. 112</span>
+                    <span class="tag tag-status">Reading</span>
+                    <span class="tag tag-muted">+2 sources</span>
+                  </div>
+                  <div class="preview-cta-row">
+                    <span class="mini-btn mini-btn-accent">Continue Ch. 112 &middot; 68%</span>
+                    <span class="mini-btn mini-btn-ghost">Next &rarr;</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="preview-footer">
+              <span>Scroll position restored on load</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">What It Does</div>
+          <h2>Built for continuous reading across sites</h2>
+          <p>Every feature runs directly inside your browser using Chrome's extension APIs, without third-party trackers or developer servers.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card reveal">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H17a2 2 0 0 1 2 2v17l-5-3-5 3V4.5Z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M9.5 8.5h5M9.5 11.5h3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3>Automatic Chapter Tracking</h3>
+            <p>Detects series titles, chapter numbers, covers, and next-chapter links as you read on supported sites, including single-page reader transitions.</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <rect x="5" y="3" width="14" height="18" rx="4" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M12 7v8m0 0-3-3m3 3 3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h3>Scroll Position Memory</h3>
+            <p>Periodically saves your vertical scroll percentage per chapter URL and smoothly scrolls back to where you stopped when you return.</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M4 19.5V5.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M8 15v-3M12 15V8M16 15v-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M3 19.5h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3>Reading History &amp; Progress</h3>
+            <p>Keeps your reading history sorted by recent activity or chapter number, and maintains local-only chapter-advance counters inside Chrome storage.</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <circle cx="10.5" cy="10.5" r="6.5" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.8"/>
+                <path d="m15.5 15.5 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M8.5 10.5h4M10.5 8.5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3>Multi-Site Support &amp; Discover</h3>
+            <p>Matches titles across mirror sites to preserve up to 5 sources per series, and lets you search across supported sites from the Discover tab.</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <rect x="3.5" y="4.5" width="17" height="15" rx="3.5" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M7.5 9.5h9M7.5 14h5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="16" cy="14" r="1.5" fill="currentColor"/>
+              </svg>
+            </div>
+            <h3>Reading Status Management</h3>
+            <p>Cycle titles between Reading, On Hold, Dropped, and Completed, filter by status, and jump straight to your last or next chapter.</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M7.5 18.5h8.8a4.2 4.2 0 0 0 .5-8.37A5.5 5.5 0 0 0 6.2 9.4 4.1 4.1 0 0 0 7.5 18.5Z" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M12 15.5v-4.5m0 0-1.8 1.8M12 11l1.8 1.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h3>JSON &amp; Optional Drive Backup</h3>
+            <p>Export or merge-import JSON backups anytime, monitor actual Chrome local storage usage, or enable optional Google Drive App Data backup.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="sites">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Compatibility</div>
+          <h2>Supported Reading Sites</h2>
+          <p>Content script detection is configured in <code class="inline-code">manifest.json</code> for the following manga and manhwa platforms.</p>
+        </div>
+
+        <div class="sites-wrap reveal">
+          <span class="site-pill">Webtoon</span>
+          <span class="site-pill">Asura Scans</span>
+          <span class="site-pill">Arena Scans</span>
+          <span class="site-pill">ToonGod</span>
+          <span class="site-pill">Toonily</span>
+          <span class="site-pill">MangaFire</span>
+          <span class="site-pill">Flame Comics</span>
+          <span class="site-pill">KunManga</span>
+          <span class="site-pill">Manhwa Club</span>
+          <span class="site-pill">Manhwa Clan</span>
+          <span class="site-pill">Manhua US</span>
+          <span class="site-pill">Hive Toons</span>
+          <span class="site-pill">Manta</span>
+          <span class="site-pill">Tapas</span>
+          <span class="site-pill">Tappytoon</span>
+          <span class="site-pill">Manhwa Top</span>
+          <span class="site-pill">King of Shojo</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="cloud-backup">
+      <div class="container grid-2">
+        <div class="panel-box reveal">
+          <h3 class="heading-with-icon">
+            <img class="google-icon" src="https://img.icons8.com/fluency/96/google-logo.png" alt="" width="20" height="20">
+            <span>Optional Google Drive Cloud Backup</span>
+          </h3>
+          <p>
+            Cloud backup is completely optional and never starts until you give explicit OAuth consent via Google's sign-in prompt.
+          </p>
+          <ul class="list-clean">
+            <li>Uses the Google Drive App Data scope (<code class="inline-code">drive.appdata</code>), writing only to Manhwa Log's hidden App Data folder in your Google Drive.</li>
+            <li>Syncs reading list entries, deletion tombstones, settings, scroll positions, and local progress counters directly between Chrome and Google Drive.</li>
+            <li>Deletion tombstones prevent stale backups from restoring titles you deleted.</li>
+            <li>Disconnecting in Settings revokes and clears the Chrome OAuth token while preserving your Drive file; delete the backup file separately in Google Drive's <strong>Manage apps</strong> settings.</li>
+          </ul>
+        </div>
+
+        <div class="panel-box reveal" id="privacy">
+          <h3 class="heading-with-icon">
+            <span class="mini-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M12 3 5 6v5.5c0 4.5 3 8.5 7 9.5 4-1 7-5 7-9.5V6l-7-3Z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="m9.5 12 1.8 1.8 3.5-3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span>Privacy &amp; Data Control</span>
+          </h3>
+          <p>
+            Manhwa Log runs without a developer backend, database, advertising SDK, or third-party analytics service.
+          </p>
+          <ul class="list-clean">
+            <li>Your reading data stays in <code class="inline-code">chrome.storage.local</code> unless you connect Google Drive; Discover searches and cover caching contact supported reading sites directly from Chrome.</li>
+            <li>Export your full list to <code class="inline-code">manhwa-log.json</code> or delete local storage and cloud backups separately whenever you want.</li>
+            <li>Review exact details on scopes, retention, cover caching, and revocation in our privacy policy.</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-secondary" href="./privacy-policy.html">View Full Privacy Policy</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="install">
+      <div class="container">
+        <div class="panel-box reveal">
+          <div class="section-kicker">Installation</div>
+          <h3>Install Manhwa Log for Google Chrome</h3>
+          <p>
+            Install directly from the Chrome Web Store, or inspect the source code on GitHub.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/manhwa-log/jpimbbgbhimfckhpohfbgedbnhficcaj" rel="noopener noreferrer" target="_blank">
+              <span class="chrome-badge" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 48 48" fill="none">
+                  <circle cx="24" cy="24" r="22" fill="#fff"/>
+                  <path d="M24 2C15.1 2 7.5 7.3 4.1 14.9l10.2 17.6A11 11 0 0 1 24 13h20.1C40.5 6.4 32.9 2 24 2Z" fill="#EA4335"/>
+                  <path d="M4.1 14.9A22 22 0 0 0 21.8 45.9l10.2-17.6A11 11 0 0 1 14.3 32.5L4.1 14.9Z" fill="#34A853"/>
+                  <path d="M24 13a11 11 0 0 1 8 15.3L21.8 45.9c.7.1 1.5.1 2.2.1 12.2 0 22-9.8 22-22 0-4-.9-7.7-2.9-11H24Z" fill="#FBBC05"/>
+                  <circle cx="24" cy="24" r="9.5" fill="#fff"/>
+                  <circle cx="24" cy="24" r="7.5" fill="#4285F4"/>
+                </svg>
+              </span>
+              Install from Chrome Web Store
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/sumanth639/manhwa-log" rel="noopener noreferrer" target="_blank">
+              View Source on GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Manhwa Log</strong> &middot; v1.2.0 &middot; By Sumanth S (<a href="https://github.com/sumanth639" rel="noopener noreferrer" target="_blank">@sumanth639</a>) &middot; Contact: <a href="mailto:sumanths1639@gmail.com">sumanths1639@gmail.com</a>
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">Home</a>
+        <a href="./privacy-policy.html">Privacy Policy</a>
+        <a href="https://github.com/sumanth639/manhwa-log" rel="noopener noreferrer" target="_blank">GitHub</a>
+        <a href="https://github.com/sumanth639/manhwa-log/issues" rel="noopener noreferrer" target="_blank">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./assets/main.js"></script>
+</body>
+</html>

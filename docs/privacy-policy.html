@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — Manhwa Log</title>
+  <meta name="description" content="Privacy Policy for the Manhwa Log Chrome extension, detailing local Chrome storage, optional Google Drive appDataFolder backup, permissions, and data deletion controls.">
+  <meta name="theme-color" content="#12100d">
+  <link rel="icon" type="image/png" href="./assets/icon128.png">
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html" aria-label="Manhwa Log Home">
+        <img class="brand-icon" src="./assets/icon128.png" alt="Manhwa Log icon" width="34" height="34">
+        <span>
+          <span class="brand-title">Manhwa Log</span><br>
+          <span class="brand-sub">Chrome Extension</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navLinks">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <a href="./index.html">Home</a>
+        <a href="./index.html#features">Features</a>
+        <a href="./index.html#cloud-backup">Cloud Backup</a>
+        <a href="./privacy-policy.html" aria-current="page">Privacy Policy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="doc-hero">
+      <div class="container">
+        <p class="eyebrow">Legal &amp; Data Practices</p>
+        <h1>Privacy Policy for Manhwa Log</h1>
+        <p class="doc-meta">Effective Date: December 8, 2026 &middot; Extension Version: 1.2.0</p>
+      </div>
+    </section>
+
+    <div class="container doc-content">
+      <section class="doc-section">
+        <h2>1. Overview</h2>
+        <p>
+          This Privacy Policy explains what data the <strong>Manhwa Log</strong> Chrome extension reads, stores, and transmits based on its current implementation. Manhwa Log is designed as a local-first browser extension with optional cloud backup to your own Google Drive account.
+        </p>
+        <p>
+          Manhwa Log does not operate a developer backend server or database, does not display advertisements, and does not use third-party tracking or advertising SDKs.
+        </p>
+      </section>
+
+      <section class="doc-section">
+        <h2>2. Data Collected and Stored Locally</h2>
+        <p>
+          When you visit supported manga and manhwa websites listed in <code class="inline-code">manifest.json</code>, Manhwa Log reads page titles, URLs, metadata, and chapter indicators to track your progress. The following data is stored locally in your browser using <code class="inline-code">chrome.storage.local</code>:
+        </p>
+        <ul>
+          <li><strong>Reading list entries (<code class="inline-code">manhwa_tracker_list</code>):</strong> series title, internal entry ID, reading status (<code class="inline-code">reading</code>, <code class="inline-code">onhold</code>, <code class="inline-code">dropped</code>, or <code class="inline-code">completed</code>), last chapter number, chapter URL, detected next-chapter URL, site hostname, cached cover image (Data URI or image URL), timestamps (<code class="inline-code">addedAt</code>, <code class="inline-code">updatedAt</code>), and up to 5 mirror source links per series.</li>
+          <li><strong>Scroll position memory (<code class="inline-code">scroll::&lt;url&gt;</code>):</strong> vertical scroll percentage saved for chapter URLs so you can resume where you left off.</li>
+          <li><strong>Extension preferences (<code class="inline-code">manhwa_tracker_settings</code>):</strong> theme choice (dark or light), sort selection, and settings update timestamp.</li>
+          <li><strong>Local reading progress counters (<code class="inline-code">manhwa_log_analytics</code>):</strong> total chapter-advance count, daily chapter-advance counts (automatically pruned after 90 days), and per-title advance counts. These counters are stored locally in Chrome storage (and included in optional Google Drive backups) and are not sent to any external analytics service or developer server.</li>
+          <li><strong>Deletion tombstones (<code class="inline-code">manhwa_deleted_tombstones</code> and <code class="inline-code">manhwa_tombstone_overflow</code>):</strong> canonical titles, entry IDs, compact title hashes, and deletion timestamps used to prevent stale backups from restoring titles you deleted.</li>
+          <li><strong>Cloud sync state (<code class="inline-code">manhwa_drive_meta</code>):</strong> local sync status flags (auto-backup enabled/disabled, onboarding choice, last sync timestamp, sync error messages, and Google Drive file revision/ETag metadata).</li>
+        </ul>
+      </section>
+
+      <section class="doc-section">
+        <h2>3. Website &amp; Network Requests</h2>
+        <p>Depending on which features you use, the extension makes direct network requests from your browser:</p>
+        <ul>
+          <li><strong>Supported reading sites &amp; cached cover images:</strong> when saving an entry, the content script reads the cover URL from page metadata (<code class="inline-code">og:image</code>, <code class="inline-code">og:image:secure_url</code>, or <code class="inline-code">twitter:image</code>), or on certain sites (<code class="inline-code">toongod.org</code>, <code class="inline-code">toongod.xyz</code>, <code class="inline-code">mangafire.to</code>, and <code class="inline-code">arenascan.com</code>) fetches the series page directly with your site session credentials (<code class="inline-code">credentials: "include"</code>) to locate the cover. The content script then fetches that cover image and converts it into a base64 Data URI stored locally in <code class="inline-code">chrome.storage.local</code> (falling back to the original <code class="inline-code">https:</code> URL if fetching fails).</li>
+          <li><strong>Cross-site Discover search:</strong> when you submit a query in the Discover tab, the background service worker sends search <code class="inline-code">fetch</code> requests directly from your browser to supported manga/manhwa site search endpoints (currently 12 endpoints across AsuraScans, Webtoons, Manta, HiveToons, Toonily, ManhwaTop, ManhuaUS, ManhwaClub, KingOfShojo, ArenaScan, ToonGod, and Tapas) and displays returned <code class="inline-code">https:</code> cover URLs in the popup. External fallback search links (such as MangaFire, ToonGod, KunManga, and ManhwaClan) are only opened in a new browser tab if you click them.</li>
+          <li><strong>Popup styling assets:</strong> opening the extension popup loads Google Fonts (<code class="inline-code">fonts.googleapis.com</code> / <code class="inline-code">fonts.gstatic.com</code>) and the Google icon image (<code class="inline-code">img.icons8.com</code>).</li>
+        </ul>
+      </section>
+
+      <section class="doc-section">
+        <h2 class="heading-with-icon">
+          <img class="google-icon" src="https://img.icons8.com/fluency/96/google-logo.png" alt="" width="20" height="20">
+          <span>4. Optional Google Drive Cloud Backup</span>
+        </h2>
+        <p>
+          Google Drive backup is <strong>optional</strong>. Merely being signed into Chrome does not enable cloud backup for new setups—syncing only starts after you grant <strong>explicit OAuth consent</strong> via Google's authorization prompt (or when Chrome detects an existing OAuth grant you previously approved for this extension).
+        </p>
+        <h3>OAuth Scope, Tokens &amp; Storage Location</h3>
+        <ul>
+          <li>Manhwa Log requests only the Google Drive App Data scope (<code class="inline-code">https://www.googleapis.com/auth/drive.appdata</code>) via <code class="inline-code">chrome.identity.getAuthToken</code>, limiting API access to the extension's hidden app-specific storage folder.</li>
+          <li>OAuth tokens are managed and cached by Chrome's Identity API; the extension does not write OAuth access tokens into <code class="inline-code">chrome.storage.local</code>.</li>
+          <li>Backups are stored in a single JSON file (<code class="inline-code">manhwa-log-backup.json</code>) inside Google Drive's hidden <strong>App Data folder</strong> (<code class="inline-code">appDataFolder</code>), which is separate from your visible Drive files.</li>
+          <li>The backup payload contains your reading list, deletion tombstones, settings, local progress counters, and saved scroll positions.</li>
+        </ul>
+        <h3>Transmission &amp; Access</h3>
+        <p>
+          Backup data is transmitted directly between your Chrome browser and Google Drive's API over HTTPS. It is not end-to-end encrypted by the extension; it is stored in your own Google Drive account under Google's security and privacy terms. Because Manhwa Log has no developer-operated server, the extension developer does not receive or host your Google Drive backups or OAuth tokens.
+        </p>
+      </section>
+
+      <section class="doc-section">
+        <h2>5. Third-Party Sharing &amp; Analytics</h2>
+        <p>
+          Manhwa Log does not sell, rent, or share your reading history or personal data with advertisers, data brokers, or third-party analytics providers. The only external service that receives your backup data is Google Drive when you explicitly authorize cloud backup, and the only sites that receive search queries are the supported comic sites when you use the Discover search feature.
+        </p>
+      </section>
+
+      <section class="doc-section">
+        <h2>6. Extension Permissions Explained</h2>
+        <ul>
+          <li><code class="inline-code">storage</code>: stores your reading list, scroll positions, settings, tombstones, and sync state locally.</li>
+          <li><code class="inline-code">scripting</code> &amp; host permissions: detects title, chapter, cover, and next-chapter links on supported reading sites and queries supported site search endpoints in Discover.</li>
+          <li><code class="inline-code">tabs</code>: detects SPA navigation changes on open reader tabs and opens selected chapters or sites.</li>
+          <li><code class="inline-code">identity</code>: obtains and revokes your Google OAuth token when you choose to use Google Drive backup.</li>
+          <li><code class="inline-code">alarms</code>: schedules background sync retries for Google Drive auto-backup.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section">
+        <h2>7. Data Retention and User Deletion Controls</h2>
+        <h3>Deleting Local Data</h3>
+        <ul>
+          <li><strong>Delete a single title:</strong> click the <code class="inline-code">&times;</code> button on any card in the popup. This removes the title and its unused scroll positions locally and records a deletion tombstone (synced immediately if Drive auto-backup is active). Aggregate local progress counters in <code class="inline-code">manhwa_log_analytics</code> are not decremented when deleting a single title.</li>
+          <li><strong>Delete all local data:</strong> uninstalling Manhwa Log or clearing extension storage in Chrome removes all <code class="inline-code">chrome.storage.local</code> data from your browser.</li>
+          <li><strong>Automatic pruning:</strong> scroll position records are capped at the 300 most recent entries, daily local analytics counters are pruned after 90 days, and full tombstones are capped at 500 recent entries (with up to 5,000 compact overflow hashes).</li>
+        </ul>
+
+        <h3>Disconnecting Google Drive vs. Deleting Your Cloud Backup</h3>
+        <ul>
+          <li><strong>Disconnect Google Drive (keeps cloud backup):</strong> open <strong>Settings &rarr; Cloud backup (Google Drive) &rarr; Disconnect Google Drive</strong>. This removes Chrome's cached OAuth token (<code class="inline-code">chrome.identity.removeCachedAuthToken</code>), revokes the token via Google's OAuth revocation endpoint (<code class="inline-code">oauth2.googleapis.com/revoke</code>), clears local Drive sync metadata, and turns off auto-sync. Your existing <code class="inline-code">manhwa-log-backup.json</code> file in Google Drive remains untouched until you delete it separately.</li>
+          <li><strong>Delete your cloud backup separately:</strong> disconnecting inside the extension does not delete your hidden Drive backup file. To remove it, open Google Drive on the web, go to <strong>Settings &rarr; Manage apps</strong>, find <strong>Manhwa Log</strong>, and choose <strong>Options &rarr; Delete hidden app data</strong>.</li>
+          <li><strong>Revoke Google authorization from your account:</strong> you can also review or remove Manhwa Log's access anytime on your <a href="https://myaccount.google.com/permissions" rel="noopener noreferrer" target="_blank">Google Account Third-Party Permissions</a> page.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section">
+        <h2>8. Changes to This Policy</h2>
+        <p>
+          If Manhwa Log's data-handling practices change in a future release, this Privacy Policy will be updated on this page alongside the extension version and effective date.
+        </p>
+      </section>
+
+      <section class="doc-section">
+        <h2>9. Contact Information</h2>
+        <p>
+          If you have questions about this Privacy Policy or how Manhwa Log handles your data, please contact:
+        </p>
+        <ul>
+          <li><strong>Developer / Maintainer:</strong> Sumanth S</li>
+          <li><strong>Email:</strong> <a href="mailto:sumanths1639@gmail.com">sumanths1639@gmail.com</a></li>
+          <li><strong>GitHub:</strong> <a href="https://github.com/sumanth639" rel="noopener noreferrer" target="_blank">https://github.com/sumanth639</a></li>
+          <li><strong>GitHub Issues:</strong> <a href="https://github.com/sumanth639/manhwa-log/issues" rel="noopener noreferrer" target="_blank">https://github.com/sumanth639/manhwa-log/issues</a></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Manhwa Log</strong> &middot; v1.2.0 &middot; By Sumanth S &middot; Contact: <a href="mailto:sumanths1639@gmail.com">sumanths1639@gmail.com</a>
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">Home</a>
+        <a href="./privacy-policy.html">Privacy Policy</a>
+        <a href="https://github.com/sumanth639/manhwa-log" rel="noopener noreferrer" target="_blank">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./assets/main.js"></script>
+</body>
+</html>
