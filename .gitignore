@@ -1,7 +1,10 @@
-# Packaged extension archives
+# Packaged extension archives and keys
 *.zip
 *.crx
 *.pem
+*.key
+*.p12
+*.pfx
 
 # Dependencies and build output
 node_modules/
@@ -14,7 +17,9 @@ build/
 .DS_Store
 Thumbs.db
 
-# Logs and local env files
+# Logs, local backups, and env files
 *.log
 .env
 .env.*
+manhwa-log.json
+manhwa-log-backup*.json

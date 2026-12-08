@@ -1,9 +1,37 @@
 // Registers background listeners and routes extension messages.
-import { SETTINGS_KEY, getList, saveList, getSettings } from "./storage.js";
+import {
+  STORAGE_KEY,
+  SETTINGS_KEY,
+  getList,
+  saveList,
+  getSettings,
+  getTombstones,
+  getTombstoneOverflow,
+  isTombstoned,
+  recordTombstone,
+  clearTombstone,
+} from "./storage.js";
 import { getAnalytics } from "./analytics.js";
 import { fuzzyTitleMatch } from "./matcher.js";
 import { updateProgress } from "./progress.js";
 import { searchAcrossSites } from "./search/index.js";
+import {
+  AUTO_ALARM,
+  driveBackup,
+  driveRestore,
+  driveStatus,
+  driveSetAuto,
+  driveDisconnect,
+  driveConnectOnboarding,
+  driveDismissOnboarding,
+  ensureAutoSyncBootstrapped,
+  markPendingChange,
+  preparePendingChange,
+  isStorageSyncSuppressed,
+  runWithSuppressedStorageSync,
+  runAutoBackup,
+  describeError,
+} from "./drive.js";
 
 // The content script cannot always observe SPA URL changes by itself, so the
 // background worker relays browser-level updates back into the active tab.
@@ -13,7 +41,59 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
   }
 });
 
+// Google Drive auto-backup: sync reading list, settings, and meaningful scroll
+// progress changes (debounced). Deletions bypass debounce inside DELETE_ENTRY.
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local" || isStorageSyncSuppressed()) return;
+
+  if (changes[STORAGE_KEY] || changes[SETTINGS_KEY]) {
+    markPendingChange({ immediate: false });
+    return;
+  }
+
+  for (const [key, change] of Object.entries(changes)) {
+    if (!key.startsWith("scroll::")) continue;
+    const prev = typeof change.oldValue === "number" ? change.oldValue : -1;
+    const next = typeof change.newValue === "number" ? change.newValue : -1;
+    if (Math.abs(next - prev) >= 0.02 || (prev < 0 && next >= 0)) {
+      markPendingChange({ immediate: false });
+      break;
+    }
+  }
+});
+
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === AUTO_ALARM) return runAutoBackup();
+});
+
+// Detect existing Google Drive authorization on startup or install/reinstall,
+// auto-enable auto-sync, restore cloud backup if needed, and flush pending syncs.
+chrome.runtime.onStartup?.addListener(() => {
+  ensureAutoSyncBootstrapped();
+});
+
+chrome.runtime.onInstalled?.addListener(() => {
+  ensureAutoSyncBootstrapped();
+});
+
+const driveHandlers = {
+  DRIVE_STATUS: () => driveStatus(),
+  DRIVE_BACKUP: () => driveBackup(true),
+  DRIVE_RESTORE: () => driveRestore(),
+  DRIVE_SET_AUTO: (message) => driveSetAuto(message.value),
+  DRIVE_DISCONNECT: () => driveDisconnect(),
+  DRIVE_ONBOARDING_CONNECT: () => driveConnectOnboarding(),
+  DRIVE_ONBOARDING_DISMISS: () => driveDismissOnboarding(),
+};
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (driveHandlers[message.type]) {
+    driveHandlers[message.type](message)
+      .then((result) => sendResponse({ success: true, ...result }))
+      .catch((err) => sendResponse({ success: false, error: describeError(err) }));
+    return true;
+  }
+
   if (message.type === "GET_MANTA_DATA") {
     if (!sender.tab || !sender.tab.id) {
       sendResponse(null);
@@ -49,9 +129,44 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.type === "DELETE_ENTRY") {
     getList().then(async list => {
+      const removed = list.find(item => item.id === message.id);
       const filtered = list.filter(item => item.id !== message.id);
-      await saveList(filtered);
+
+      await runWithSuppressedStorageSync(async () => {
+        await saveList(filtered);
+        if (removed) {
+          await recordTombstone(removed);
+          // Remove orphaned scroll positions for the deleted entry so Drive
+          // backups and storage stay clean.
+          const activeUrls = new Set();
+          for (const item of filtered) {
+            if (item?.lastURL) activeUrls.add(item.lastURL);
+            for (const s of item?.sources || []) {
+              if (s?.url) activeUrls.add(s.url);
+            }
+          }
+          const scrollKeysToRemove = [];
+          if (removed.lastURL && !activeUrls.has(removed.lastURL)) {
+            scrollKeysToRemove.push(`scroll::${removed.lastURL}`);
+          }
+          for (const s of removed.sources || []) {
+            if (s?.url && !activeUrls.has(s.url)) {
+              const k = `scroll::${s.url}`;
+              if (!scrollKeysToRemove.includes(k)) scrollKeysToRemove.push(k);
+            }
+          }
+          if (scrollKeysToRemove.length) {
+            await chrome.storage.local.remove(scrollKeysToRemove);
+          }
+        }
+      });
+
+      // Commit pendingSync state before replying to the popup, then execute
+      // immediate Drive sync in the background so deletion reaches Drive before
+      // any uninstall/reinstall.
+      const { syncPromise } = await preparePendingChange({ immediate: true });
       sendResponse({ success: true });
+      await syncPromise;
     });
     return true;
   }
@@ -62,7 +177,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.type === "SAVE_SETTINGS") {
-    chrome.storage.local.set({ [SETTINGS_KEY]: message.settings }).then(() => {
+    const settingsWithTs = { ...message.settings, updatedAt: Date.now() };
+    chrome.storage.local.set({ [SETTINGS_KEY]: settingsWithTs }).then(() => {
       sendResponse({ success: true });
     });
     return true;
@@ -84,13 +200,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   // Import merges by fuzzy title so mirror-site titles can collapse into the
-  // same entry instead of duplicating the reading list.
+  // same entry instead of duplicating the reading list, while blocking stale
+  // backups from resurrecting titles deleted more recently.
   if (message.type === "IMPORT_LIST") {
-    getList().then(async existingList => {
+    Promise.all([getList(), getTombstones(), getTombstoneOverflow()]).then(async ([existingList, tombstones, overflow]) => {
       const newList = message.list;
       const merged = [...existingList];
 
-      newList.forEach(newItem => {
+      for (const newItem of newList) {
+        if (isTombstoned(newItem, tombstones, overflow)) continue;
+
         const existingMatch = fuzzyTitleMatch(newItem.title, merged);
         const idx = existingMatch ? merged.indexOf(existingMatch) : -1;
 
@@ -101,7 +220,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         } else {
           merged.unshift(newItem);
         }
-      });
+
+        await clearTombstone(newItem.title, newItem.id, newItem.updatedAt || Date.now());
+      }
 
       merged.sort((a, b) => b.updatedAt - a.updatedAt);
       await saveList(merged);

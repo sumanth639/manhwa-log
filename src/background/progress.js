@@ -1,5 +1,5 @@
 // Handles progress updates, badge feedback, and storage quota pruning.
-import { getList, saveList } from "./storage.js";
+import { getList, saveList, clearTombstone } from "./storage.js";
 import { fuzzyTitleMatch } from "./matcher.js";
 import { trackAnalytics } from "./analytics.js";
 
@@ -14,8 +14,13 @@ export async function updateProgress(data) {
   const matched = fuzzyTitleMatch(cleanTitle, list);
   const idx = matched ? list.indexOf(matched) : -1;
 
+  let entryId = idx >= 0 ? list[idx].id : Date.now().toString();
+  if (idx < 0 && list.some(item => item.id === entryId)) {
+    entryId = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  }
+
   const updatedEntry = {
-    id: idx >= 0 ? list[idx].id : Date.now().toString(),
+    id: entryId,
     title: idx >= 0 ? list[idx].title : cleanTitle,
     status: idx >= 0 ? (list[idx].status || "reading") : "reading",
     pinned: idx >= 0 ? (list[idx].pinned || false) : false,
@@ -74,6 +79,9 @@ export async function updateProgress(data) {
 
   const isNewChapter = prevChapter === null || data.chapter !== prevChapter;
   if (isNewChapter) await trackAnalytics(data);
+
+  // If this title was previously deleted, reading it again supersedes the tombstone.
+  await clearTombstone(updatedEntry.title, updatedEntry.id, updatedEntry.updatedAt);
 
   chrome.action.setBadgeText({ text: "\u2713" });
   chrome.action.setBadgeBackgroundColor({ color: "#e06040" });

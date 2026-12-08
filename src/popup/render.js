@@ -234,17 +234,6 @@ export async function render() {
     return b.updatedAt - a.updatedAt;
   });
 
-  const totalCount = document.getElementById("totalCount");
-  const todayCount = document.getElementById("todayCount");
-  if (totalCount) totalCount.textContent = state.allManhwa.length;
-
-  const todayThreshold = Date.now() - 86400000;
-  if (todayCount) {
-    todayCount.textContent = state.allManhwa.filter(
-      (entry) => entry.updatedAt > todayThreshold,
-    ).length;
-  }
-
   const listWrap = document.getElementById("listWrap");
   const emptyState = document.getElementById("emptyState");
   listWrap.querySelectorAll(".card").forEach((card) => card.remove());

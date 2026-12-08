@@ -4,7 +4,7 @@ import { setTheme, updateStorageMeter } from "./theme.js";
 import { render, setReloadHandler } from "./render.js";
 import { initFindPanel } from "./find.js";
 import { initImportExport } from "./importExport.js";
-import { calculateStreak } from "./utils.js";
+import { initCloudBackup } from "./cloudBackup.js";
 
 const panels = {
   reading: document.getElementById("readingPanel"),
@@ -34,12 +34,9 @@ function loadData() {
       chrome.runtime.sendMessage({ type: "GET_SETTINGS" }, resolve),
     ),
     new Promise((resolve) =>
-      chrome.runtime.sendMessage({ type: "GET_ANALYTICS" }, resolve),
-    ),
-    new Promise((resolve) =>
       chrome.runtime.sendMessage({ type: "GET_LIST" }, resolve),
     ),
-  ]).then(([settingsRes, analyticsRes, listRes]) => {
+  ]).then(([settingsRes, listRes]) => {
     const settings = settingsRes?.settings;
     if (settings) {
       if (settings.sortType) {
@@ -54,32 +51,14 @@ function loadData() {
       setTheme(true, false);
     }
 
-    const analytics = analyticsRes?.analytics;
-    if (analytics) {
-      const totalChapters = document.getElementById("totalChaptersRead");
-      const readingStreak = document.getElementById("readingStreak");
-      if (totalChapters)
-        totalChapters.textContent = analytics.totalChapters || 0;
-      if (readingStreak) {
-        const streak = calculateStreak(analytics.daily);
-        readingStreak.textContent = streak;
-        readingStreak.closest(".stat").title =
-          streak === 0
-            ? "Read today to start your streak!"
-            : `${streak} day streak - keep going!`;
-      }
-    }
-
     state.allManhwa = listRes?.list || [];
     render();
+    updateStorageMeter();
   });
 }
 
 setReloadHandler(loadData);
 
-document
-  .getElementById("themeToggle")
-  .addEventListener("click", () => setTheme(!state.isDark));
 document
   .getElementById("lightOpt")
   .addEventListener("click", () => setTheme(false));
@@ -131,10 +110,25 @@ document.querySelectorAll(".site-tag[data-site-url]").forEach((button) => {
 
 document
   .getElementById("settingsToggle")
-  ?.addEventListener("click", updateStorageMeter);
+  ?.addEventListener("click", () => updateStorageMeter({ immediate: true }));
+
+document
+  .getElementById("syncIndicator")
+  ?.addEventListener("click", () => {
+    showPanel("settings");
+    updateStorageMeter({ immediate: true });
+  });
+
+if (typeof chrome !== "undefined" && chrome.storage?.onChanged) {
+  chrome.storage.onChanged.addListener((_, area) => {
+    if (area === "local" && panels.settings?.classList.contains("active")) {
+      updateStorageMeter();
+    }
+  });
+}
 
 initFindPanel();
-initImportExport(loadData);
+initImportExport(loadData, () => updateStorageMeter());
+initCloudBackup(loadData);
 showPanel("reading");
 loadData();
-updateStorageMeter();

@@ -1,5 +1,5 @@
 // Wires popup import and export controls.
-export function initImportExport(loadData) {
+export function initImportExport(loadData, onStorageRefresh = () => {}) {
   document.getElementById("exportBtn").addEventListener("click", () => {
     chrome.runtime.sendMessage({ type: "EXPORT_LIST" }, ({ list }) => {
       const blob = new Blob([JSON.stringify(list, null, 2)], {
@@ -9,6 +9,7 @@ export function initImportExport(loadData) {
       link.href = URL.createObjectURL(blob);
       link.download = "manhwa-log.json";
       link.click();
+      onStorageRefresh();
     });
   });
 

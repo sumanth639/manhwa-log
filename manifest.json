@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Manhwa Log",
-  "version": "1.1.0",
-"version_name": "1.1 — Discover & Search",
-"author": "Sumanth",
+  "version": "1.2.0",
+  "version_name": "1.2",
+  "author": "Sumanth",
   "description": "Automatically track chapters, scroll position, and reading history across popular manga and manhwa sites.",
 
   "icons": {
@@ -36,7 +36,12 @@
     "extension_pages": "script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data:; connect-src https:; default-src 'self'"
   },
 
-  "permissions": ["storage", "scripting", "tabs"],
+  "permissions": ["storage", "scripting", "tabs", "identity", "alarms"],
+
+  "oauth2": {
+    "client_id": "226883180015-3qnseq30o14h3mpoq4as35ntac27bgp4.apps.googleusercontent.com",
+    "scopes": ["https://www.googleapis.com/auth/drive.appdata"]
+  },
 
   "host_permissions": [
     "*://*.webtoons.com/*",
